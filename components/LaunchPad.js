@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import PixelStar from "./PixelStar";
+import PixelArt from "./PixelArt";
 import { playLaunch } from "@/lib/sound";
 
 const STAR_SIZE = 96;
@@ -185,12 +186,16 @@ export default function LaunchPad({ star, onLaunched, onCancel }) {
         onPointerDown={onDown}
       >
         {flying && <span className="launch-star__tail" />}
-        <PixelStar
-          color={star.color}
-          face={star.face}
-          accessory={star.accessory}
-          size={STAR_SIZE}
-        />
+        {star.pixels ? (
+          <PixelArt pixels={star.pixels} grid={star.grid || 16} size={STAR_SIZE} />
+        ) : (
+          <PixelStar
+            color={star.color}
+            face={star.face}
+            accessory={star.accessory}
+            size={STAR_SIZE}
+          />
+        )}
       </div>
     </div>
   );

@@ -88,15 +88,12 @@ export default function Home() {
     );
   }
 
-  // a wish came true -> turn it golden and float it up to a top corner
+  // a wish came true -> turn it golden and shrink it (stays in the sky)
   function handleGrant(id) {
-    const side = Math.random() > 0.5;
-    const gx = side ? 6 + Math.random() * 26 : 68 + Math.random() * 26;
-    const gy = 9 + Math.random() * 11;
     setStars((prev) =>
       prev.map((s) =>
         s.id === id
-          ? { ...s, granted: true, grantedAt: Date.now(), x: gx, y: gy }
+          ? { ...s, granted: true, grantedAt: Date.now(), size: 46 }
           : s
       )
     );

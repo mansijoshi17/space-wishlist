@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import PixelStar, { COLORS, FACE_LIST, ACCESSORIES } from "./PixelStar";
+import PixelCanvas from "./PixelCanvas";
+import PixelArt, { dominantColor } from "./PixelArt";
 
 const FACE_LABEL = {
   happy: "happy",
@@ -14,31 +16,60 @@ const FACE_LABEL = {
 
 const ACC_LABEL = { none: "none", glasses: "glasses", hat: "party hat" };
 
+const GRID = 16;
+const EMPTY = () => Array(GRID * GRID).fill(null);
+
 export default function StarCreator({ onClose, onLaunch }) {
+  const [mode, setMode] = useState("pick"); // "pick" | "draw"
   const [color, setColor] = useState(COLORS[0].hex);
   const [face, setFace] = useState("happy");
   const [accessory, setAccessory] = useState("none");
+  const [pixels, setPixels] = useState(EMPTY);
+  const [erasing, setErasing] = useState(false);
   const [wish, setWish] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
+  function paint(i) {
+    setPixels((prev) => {
+      const next = prev.slice();
+      next[i] = erasing ? null : color;
+      return next;
+    });
+  }
+
   function launch() {
     if (!wish.trim()) {
-      setError("Whisper a wish into your star ✦");
+      setError("whisper a wish into your star ✦");
       return;
     }
-    onLaunch({
+    const base = {
       id: `w-${Date.now()}-${Math.round(Math.random() * 9999)}`,
       name: name.trim().slice(0, 24),
       wish: wish.trim().slice(0, 220),
-      color,
-      face,
-      accessory,
-      x: 8 + Math.random() * 84,
-      y: 8 + Math.random() * 52,
+      // keep clear of the header (top) and the dock (bottom)
+      x: 8 + Math.random() * 80,
+      y: 22 + Math.random() * 40,
       size: 58 + Math.round(Math.random() * 26),
       createdAt: Date.now(),
-    });
+    };
+
+    if (mode === "draw") {
+      const painted = pixels.filter(Boolean).length;
+      if (painted < 6) {
+        setError("draw a little something first ✏️");
+        return;
+      }
+      onLaunch({
+        ...base,
+        type: "draw",
+        pixels,
+        grid: GRID,
+        color: dominantColor(pixels),
+      });
+    } else {
+      onLaunch({ ...base, color, face, accessory });
+    }
   }
 
   return (
@@ -54,80 +85,146 @@ export default function StarCreator({ onClose, onLaunch }) {
         </button>
 
         <h2 className="creator__title">make a wish star</h2>
-        <p className="creator__sub">
-          pick your little star, then whisper a wish ✦
-        </p>
+
+        <div className="mode-switch">
+          <button
+            type="button"
+            className={`mode-btn${mode === "pick" ? " on" : ""}`}
+            onClick={() => {
+              setMode("pick");
+              setError("");
+            }}
+          >
+            ⭐ pick a star
+          </button>
+          <button
+            type="button"
+            className={`mode-btn${mode === "draw" ? " on" : ""}`}
+            onClick={() => {
+              setMode("draw");
+              setError("");
+            }}
+          >
+            ✏️ draw your own
+          </button>
+        </div>
 
         <div className="creator__grid">
           <div className="preview-wrap">
-            <div className="preview-box">
-              <PixelStar
-                color={color}
-                face={face}
-                accessory={accessory}
-                size={150}
-              />
-            </div>
-            <p className="preview-name">
-              {name.trim() ? name.trim() : "your star"}
-            </p>
+            {mode === "pick" ? (
+              <div className="preview-box">
+                <PixelStar
+                  color={color}
+                  face={face}
+                  accessory={accessory}
+                  size={150}
+                />
+              </div>
+            ) : (
+              <>
+                <PixelCanvas
+                  grid={GRID}
+                  pixels={pixels}
+                  onPaint={paint}
+                  size={272}
+                />
+                <div className="draw-tools">
+                  <button
+                    type="button"
+                    className={`chip${erasing ? " chip--on" : ""}`}
+                    onClick={() => setErasing((e) => !e)}
+                  >
+                    {erasing ? "🧽 erasing" : "🧽 eraser"}
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => setPixels(EMPTY())}
+                  >
+                    ↺ clear
+                  </button>
+                </div>
+              </>
+            )}
+            {mode === "pick" && (
+              <p className="preview-name">
+                {name.trim() ? name.trim() : "your star"}
+              </p>
+            )}
           </div>
 
           <div className="creator__form">
             <div className="field">
-              <span>color</span>
+              <span>{mode === "draw" ? "brush color" : "color"}</span>
               <div className="swatches">
                 {COLORS.map((c) => (
                   <button
                     key={c.hex}
                     type="button"
-                    className={`swatch${color === c.hex ? " swatch--on" : ""}`}
+                    className={`swatch${
+                      color === c.hex && !(mode === "draw" && erasing)
+                        ? " swatch--on"
+                        : ""
+                    }`}
                     style={{ background: c.hex }}
-                    onClick={() => setColor(c.hex)}
+                    onClick={() => {
+                      setColor(c.hex);
+                      if (mode === "draw") setErasing(false);
+                    }}
                     aria-label={c.name}
                   />
                 ))}
               </div>
             </div>
 
-            <div className="field">
-              <span>face</span>
-              <div className="picker">
-                {FACE_LIST.map((fk) => (
-                  <button
-                    key={fk}
-                    type="button"
-                    className={`face-chip${face === fk ? " on" : ""}`}
-                    onClick={() => setFace(fk)}
-                  >
-                    <PixelStar color={color} face={fk} size={30} />
-                    <span>{FACE_LABEL[fk]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            {mode === "pick" && (
+              <>
+                <div className="field">
+                  <span>face</span>
+                  <div className="picker">
+                    {FACE_LIST.map((fk) => (
+                      <button
+                        key={fk}
+                        type="button"
+                        className={`face-chip${face === fk ? " on" : ""}`}
+                        onClick={() => setFace(fk)}
+                      >
+                        <PixelStar color={color} face={fk} size={30} />
+                        <span>{FACE_LABEL[fk]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="field">
-              <span>accessory</span>
-              <div className="picker">
-                {ACCESSORIES.map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    className={`face-chip${accessory === a ? " on" : ""}`}
-                    onClick={() => setAccessory(a)}
-                  >
-                    <PixelStar
-                      color={color}
-                      face="happy"
-                      accessory={a}
-                      size={a === "hat" ? 34 : 30}
-                    />
-                    <span>{ACC_LABEL[a]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+                <div className="field">
+                  <span>accessory</span>
+                  <div className="picker">
+                    {ACCESSORIES.map((a) => (
+                      <button
+                        key={a}
+                        type="button"
+                        className={`face-chip${accessory === a ? " on" : ""}`}
+                        onClick={() => setAccessory(a)}
+                      >
+                        <PixelStar
+                          color={color}
+                          face="happy"
+                          accessory={a}
+                          size={a === "hat" ? 34 : 30}
+                        />
+                        <span>{ACC_LABEL[a]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {mode === "draw" && (
+              <p className="draw-hint">
+                click &amp; drag to paint · tap a color to switch ✦
+              </p>
+            )}
 
             <label className="field">
               <span>your wish</span>

@@ -1,14 +1,17 @@
 "use client";
 
 import PixelStar from "./PixelStar";
+import PixelArt from "./PixelArt";
 
 export default function WishStar({ star, index, onSelect, launching }) {
   const size = star.size || 64;
   const granted = !!star.granted;
-  const displayColor = granted ? "#ffd86b" : star.color;
+  const isDraw = !!star.pixels;
+  // hand-drawn art keeps its own colors even when granted; only star kits go gold
+  const displayColor = granted && !isDraw ? "#ffd86b" : star.color;
   // more believers -> stronger pixel glow (capped)
   const believers = star.believers || 0;
-  const glow = granted ? 20 : Math.min(18, believers * 1.6);
+  const glow = granted ? 16 : Math.min(18, believers * 1.6);
   const style = {
     left: `${star.x}%`,
     top: `${star.y}%`,
@@ -41,12 +44,16 @@ export default function WishStar({ star, index, onSelect, launching }) {
         )
       )}
       <span className="wish-star__floaty">
-        <PixelStar
-          color={displayColor}
-          face={star.face}
-          accessory={star.accessory}
-          size={size}
-        />
+        {isDraw ? (
+          <PixelArt pixels={star.pixels} grid={star.grid || 16} size={size} />
+        ) : (
+          <PixelStar
+            color={displayColor}
+            face={star.face}
+            accessory={star.accessory}
+            size={size}
+          />
+        )}
       </span>
     </button>
   );

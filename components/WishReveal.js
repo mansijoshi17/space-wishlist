@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import PixelStar from "./PixelStar";
+import PixelArt from "./PixelArt";
 
 export default function WishReveal({ star, onClose, onBelieve, onGrant }) {
   const [pop, setPop] = useState(0);
   if (!star) return null;
   const believers = star.believers || 0;
   const granted = !!star.granted;
-  const displayColor = granted ? "#ffd86b" : star.color;
+  const isDraw = !!star.pixels;
+  const displayColor = granted && !isDraw ? "#ffd86b" : star.color;
 
   function believe() {
     setPop((p) => p + 1);
@@ -31,12 +33,16 @@ export default function WishReveal({ star, onClose, onBelieve, onGrant }) {
         {granted && <p className="reveal__crown">✨ this wish came true ✨</p>}
 
         <div className="reveal__star">
-          <PixelStar
-            color={displayColor}
-            face={star.face}
-            accessory={star.accessory}
-            size={132}
-          />
+          {isDraw ? (
+            <PixelArt pixels={star.pixels} grid={star.grid || 16} size={132} />
+          ) : (
+            <PixelStar
+              color={displayColor}
+              face={star.face}
+              accessory={star.accessory}
+              size={132}
+            />
+          )}
         </div>
         <p className="reveal__wish">“{star.wish}”</p>
         <p className="reveal__by">— {star.name ? star.name : "a wandering dreamer"}</p>
