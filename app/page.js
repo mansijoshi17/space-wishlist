@@ -157,6 +157,15 @@ export default function Home() {
         ))}
       </div>
 
+      {ready && stars.length === 0 && !creating && !pending && (
+        <div className="empty-sky">
+          <p className="empty-sky__title">your sky is empty ✦</p>
+          <p className="empty-sky__sub">
+            make your first wish and watch it drift up here
+          </p>
+        </div>
+      )}
+
       <div className="dock">
         <button className="make-wish" onClick={() => setCreating(true)}>
           <span className="make-wish__star">✦</span>

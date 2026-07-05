@@ -1,6 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap");
 
 :root {
+  /* day is a light theme; night is dark — declared so browsers don't force-dark */
+  color-scheme: light;
   /* cream pixel-art palette (Midnight Starry Night vibe) */
   --cream: #f5f1e4;
   --cream-2: #efe8d6;
@@ -143,6 +145,31 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: 4;
+}
+
+/* empty-state prompt for a brand-new sky */
+.empty-sky {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  animation: pulse-soft 2.6s ease-in-out infinite;
+}
+.empty-sky__title {
+  font-family: var(--font-pixel);
+  font-size: clamp(13px, 3.2vw, 17px);
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+.empty-sky__sub {
+  margin-top: 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(8px, 2.2vw, 10px);
+  letter-spacing: 0.4px;
+  color: var(--ink-soft);
 }
 
 
@@ -918,6 +945,7 @@ textarea {
 
 /* --- NIGHT SKY THEME --- */
 :root[data-theme="night"] {
+  color-scheme: dark;
   --ink: #f3ecff;
   --ink-soft: #b9a7db;
 }

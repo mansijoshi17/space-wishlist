@@ -1,13 +1,19 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Starfield of Wishes ✨",
+  title: "Wishing Sky ✨",
   description:
-    "Draw your own star, whisper a wish into it, and send it drifting across a dreamy galaxy.",
+    "Make a wish upon a cute pixel star and watch it drift across a dreamy sky.",
 };
 
 export const viewport = {
-  themeColor: "#0b0524",
+  // we control light/night ourselves — declaring this stops mobile browsers
+  // (Samsung Internet, Chrome Auto Dark) from algorithmically darkening the page
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f1e4" },
+    { media: "(prefers-color-scheme: dark)", color: "#140d28" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
